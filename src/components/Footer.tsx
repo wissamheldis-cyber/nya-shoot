@@ -17,9 +17,8 @@ export function Footer() {
           <span className="font-normal tracking-[0.18em] uppercase text-[#141413]">
             {SITE_CONFIG.brandName}
           </span>
-          <span className="text-[#96938C]">·</span>
           <span className="font-light">
-            © {year} — {SITE_CONFIG.location}
+            © {year}, {SITE_CONFIG.location}
           </span>
         </div>
 

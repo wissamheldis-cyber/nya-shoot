@@ -4,14 +4,14 @@ import { SITE_CONFIG } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
-  description: "Mentions légales du site commercial NYA SHOOT — Photographe & Vidéaste à Paris.",
+  description: "Mentions légales du site commercial NYA SHOOT, Photographe & Vidéaste à Paris.",
 };
 
 export default function MentionsLegalesPage() {
   const { legal } = SITE_CONFIG;
   return (
     <LegalShell
-      eyebrow="CADRE LÉGAL · LCEN"
+      eyebrow="CADRE LÉGAL, LCEN"
       title="Mentions légales"
       updatedAt="Décembre 2026"
     >
@@ -21,26 +21,26 @@ export default function MentionsLegalesPage() {
           Conformément à l&apos;article 6 de la loi n° 2004-575 du 21 juin 2004
           pour la confiance dans l&apos;économie numérique (LCEN), il est
           précisé aux utilisateurs du site l&apos;identité des différents
-          intervenants :
+          intervenants.
         </p>
         <ul className="mt-3">
           <li>
-            <strong>Nom commercial :</strong> {SITE_CONFIG.brandName}
+            <strong>Nom commercial,</strong> {SITE_CONFIG.brandName}
           </li>
           <li>
-            <strong>Responsable de publication :</strong> {legal.ownerFullName}
+            <strong>Responsable de publication,</strong> {legal.ownerFullName}
           </li>
           <li>
-            <strong>Statut juridique :</strong> {legal.businessStatus}
+            <strong>Statut juridique,</strong> {legal.businessStatus}
           </li>
           <li>
-            <strong>Numéro SIRET :</strong> {legal.siret}
+            <strong>Numéro SIRET,</strong> {legal.siret}
           </li>
           <li>
-            <strong>Adresse professionnelle :</strong> {legal.address}
+            <strong>Adresse professionnelle,</strong> {legal.address}
           </li>
           <li>
-            <strong>Adresse e-mail :</strong>{" "}
+            <strong>Adresse e-mail,</strong>{" "}
             <a
               href={`mailto:${SITE_CONFIG.email}`}
               className="underline underline-offset-2 text-white"
@@ -49,7 +49,7 @@ export default function MentionsLegalesPage() {
             </a>
           </li>
           <li>
-            <strong>Régime TVA :</strong> {legal.vatMention}
+            <strong>Régime TVA,</strong> {legal.vatMention}
           </li>
         </ul>
       </section>
@@ -58,7 +58,7 @@ export default function MentionsLegalesPage() {
         <h2>2. Hébergement</h2>
         <p>
           Le présent site est hébergé par <strong>{legal.hostName}</strong>,
-          situé au {legal.hostAddress} — Site web :{" "}
+          situé au {legal.hostAddress}. Site web{" "}
           <a
             href={legal.hostWebsite}
             target="_blank"

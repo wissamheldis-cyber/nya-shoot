@@ -122,7 +122,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Séance Pilates Reformer au studio Gotham Paris",
     title: "Gotham Studio Portrait",
     category: "pilates",
-    location: "Gotham · Paris",
+    location: "Gotham, Paris",
     orientation: "portrait",
     featuredInCarousel: true,
   },
@@ -132,7 +132,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Espace Pilates lumineux avec machines Reformer chez Oxyty Montesson",
     title: "Lumière & Architecture",
     category: "pilates",
-    location: "Oxyty · Montesson",
+    location: "Oxyty, Montesson",
     orientation: "landscape",
   },
   {
@@ -151,7 +151,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Cours collectif de Pilates Reformer dans une salle baignée de lumière",
     title: "Session Collective",
     category: "pilates",
-    location: "Oxyty · Montesson",
+    location: "Oxyty, Montesson",
     orientation: "landscape",
   },
   {
@@ -160,7 +160,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Étirement synchronisé sur Reformer au studio Gotham Paris",
     title: "Ligne & Synchronisation",
     category: "pilates",
-    location: "Gotham · Paris",
+    location: "Gotham, Paris",
     orientation: "portrait",
   },
   {
@@ -169,7 +169,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Pratiquantes en posture d'ancrage sur tapis au studio Gotham",
     title: "Focus & Posture",
     category: "pilates",
-    location: "Gotham · Paris",
+    location: "Gotham, Paris",
     orientation: "portrait",
   },
   {
@@ -178,7 +178,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Énergie et sourire pendant un exercice sur Reformer chez Oxyty",
     title: "Énergie Studio",
     category: "pilates",
-    location: "Oxyty · Montesson",
+    location: "Oxyty, Montesson",
     orientation: "landscape",
   },
   {
@@ -205,7 +205,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Vue en plongée de l'accueil et du lounge du studio Oxyty",
     title: "Accueil & Lounge",
     category: "pilates",
-    location: "Oxyty · Montesson",
+    location: "Oxyty, Montesson",
     orientation: "landscape",
   },
   {
@@ -223,7 +223,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Mur végétal et identité visuelle lumineuse du studio Oxyty",
     title: "Identité de Marque",
     category: "pilates",
-    location: "Oxyty · Montesson",
+    location: "Oxyty, Montesson",
     orientation: "landscape",
   },
 
@@ -254,7 +254,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Boxeur en action avec gants blancs sous éclairage flash direct",
     title: "Impact & Vitesse",
     category: "sports",
-    location: "Ring · Paris",
+    location: "Ring, Paris",
     orientation: "portrait",
   },
   {
@@ -301,7 +301,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Shooting mode éditorial dans le métro parisien en hoodie noir et sac en cuir",
     title: "Édito Métro I",
     category: "mode",
-    location: "Métro · Paris",
+    location: "Métro, Paris",
     orientation: "portrait",
     featuredInCarousel: true,
   },
@@ -321,7 +321,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Portrait éditorial mode à l'intérieur d'une rame de métro en hoodie bleu",
     title: "Édito Métro II",
     category: "mode",
-    location: "Métro · Paris",
+    location: "Métro, Paris",
     orientation: "portrait",
   },
 
@@ -353,7 +353,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Portrait d'ambiance en soirée privée saisi au flash direct",
     title: "After Hours",
     category: "events",
-    location: "Soirée · Paris",
+    location: "Soirée, Paris",
     orientation: "portrait",
     featuredInCarousel: true,
   },
@@ -363,7 +363,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Échange spontané lors d'un événement privé à Paris",
     title: "Coulisses d'Événement",
     category: "events",
-    location: "Venue · Paris",
+    location: "Venue, Paris",
     orientation: "portrait",
   },
   {
@@ -372,7 +372,7 @@ export const GALLERY_PHOTOS: GalleryPhoto[] = [
     alt: "Moment convivial à table devant des rideaux de velours rouge en soirée",
     title: "Velours & Ambiance",
     category: "events",
-    location: "Club · Paris",
+    location: "Club, Paris",
     orientation: "portrait",
   },
 ];

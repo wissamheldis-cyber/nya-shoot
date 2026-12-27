@@ -11,7 +11,7 @@ export default function CGVPage() {
   const { legal } = SITE_CONFIG;
   return (
     <LegalShell
-      eyebrow="PRESTATIONS COMMERCIALES · FRANCE"
+      eyebrow="PRESTATIONS COMMERCIALES, FRANCE"
       title="Conditions Générales de Vente"
       updatedAt="Décembre 2026"
     >
@@ -21,8 +21,8 @@ export default function CGVPage() {
           Les présentes Conditions Générales de Vente (CGV) régissent
           l&apos;ensemble des prestations de photographie, vidéographie et
           direction visuelle proposées par{" "}
-          <strong>{SITE_CONFIG.brandName}</strong> ({legal.ownerFullName}, SIRET
-          : {legal.siret}) auprès de ses clients particuliers et professionnels.
+          <strong>{SITE_CONFIG.brandName}</strong> ({legal.ownerFullName}, SIRET{" "}
+          {legal.siret}) auprès de ses clients particuliers et professionnels.
         </p>
       </section>
 
@@ -33,7 +33,7 @@ export default function CGVPage() {
           nature du shooting (Pilates, Lifestyle, Sports, Mode, Mariage,
           Events), la durée, le lieu, les livrables et le tarif. La date est
           définitivement bloquée à réception du devis signé et d&apos;un acompte
-          de <strong>[À compléter : ex. 30 % ou 50 %]</strong> du montant total.
+          de <strong>[À compléter, ex. 30 % ou 50 %]</strong> du montant total.
         </p>
       </section>
 
@@ -87,7 +87,7 @@ export default function CGVPage() {
           Les présentes CGV sont soumises au droit français. Pour les clients
           consommateurs, en cas de litige non résolu à l&apos;amiable, le client
           peut recourir gratuitement à un médiateur de la consommation{" "}
-          <strong>[À compléter : coordonnées du médiateur choisi]</strong>.
+          <strong>[À compléter, coordonnées du médiateur choisi]</strong>.
         </p>
       </section>
     </LegalShell>

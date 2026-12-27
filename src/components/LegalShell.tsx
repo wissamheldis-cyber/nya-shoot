@@ -36,7 +36,7 @@ export function LegalShell({
 
       <main className="mx-auto max-w-4xl px-6 py-16 sm:py-24">
         <p className="text-[11px] font-normal tracking-[0.2em] uppercase text-[#8A8780]">
-          {eyebrow ? `${eyebrow} · ` : ""}Mise à jour {updatedAt}
+          {eyebrow ? `${eyebrow}, ` : ""}Mise à jour {updatedAt}
         </p>
         <h1 className="mt-4 font-display text-3xl font-light tracking-[-0.025em] text-[#141413] sm:text-5xl">
           {title}

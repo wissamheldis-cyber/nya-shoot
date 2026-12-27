@@ -14,7 +14,7 @@ const CONTACT_CHANNELS = [
   {
     label: "E-mail",
     value: SITE_CONFIG.email,
-    href: `mailto:${SITE_CONFIG.email}?subject=Demande%20de%20shooting%20%E2%80%94%20NYA%20SHOOT`,
+    href: `mailto:${SITE_CONFIG.email}?subject=Demande%20de%20shooting%20NYA%20SHOOT`,
     external: false,
   },
   {

@@ -27,8 +27,8 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
-    default: "NYA SHOOT — Photographe & Vidéaste à Paris",
-    template: "%s · NYA SHOOT",
+    default: "NYA SHOOT, Photographe & Vidéaste à Paris",
+    template: "%s, NYA SHOOT",
   },
   description:
     "Portfolio de NYA SHOOT (@nya.shoot), photographe & vidéaste basée à Paris. Pilates, Lifestyle, Sports, Mode, Mariage et Events.",
@@ -50,21 +50,21 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: SITE_CONFIG.siteUrl,
     siteName: "NYA SHOOT",
-    title: "NYA SHOOT — Photographe & Vidéaste à Paris",
+    title: "NYA SHOOT, Photographe & Vidéaste à Paris",
     description:
-      "Portfolio photographique à Paris — Mode, Mariage, Pilates, Lifestyle, Sports & Events.",
+      "Portfolio photographique à Paris, Mode, Mariage, Pilates, Lifestyle, Sports & Events.",
     images: [
       {
         url: "/images/mode/mode-01-metro-hoodie-noir.webp",
         width: 1156,
         height: 1526,
-        alt: "NYA SHOOT — Portfolio Photographe à Paris",
+        alt: "NYA SHOOT, Portfolio Photographe à Paris",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "NYA SHOOT — Photographe & Vidéaste à Paris",
+    title: "NYA SHOOT, Photographe & Vidéaste à Paris",
     description:
       "Portfolio officiel de NYA SHOOT (@nya.shoot). Pilates, Lifestyle, Sports, Mode, Mariage & Events.",
     images: ["/images/mode/mode-01-metro-hoodie-noir.webp"],

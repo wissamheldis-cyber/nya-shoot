@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function PolitiqueConfidentialitePage() {
   return (
     <LegalShell
-      eyebrow="PROTECTION DES DONNÉES · RGPD"
+      eyebrow="PROTECTION DES DONNÉES, RGPD"
       title="Politique de confidentialité"
       updatedAt="Décembre 2026"
     >
@@ -19,7 +19,7 @@ export default function PolitiqueConfidentialitePage() {
         <p>
           Les données éventuellement échangées dans le cadre d&apos;une prise de
           contact ou d&apos;une prestation photographique/vidéo sont traitées
-          par <strong>{SITE_CONFIG.brandName}</strong> ({SITE_CONFIG.legal.ownerFullName}) — Contact :{" "}
+          par <strong>{SITE_CONFIG.brandName}</strong> ({SITE_CONFIG.legal.ownerFullName}). Contact{" "}
           <a
             href={`mailto:${SITE_CONFIG.email}`}
             className="underline underline-offset-2 text-white"
@@ -50,16 +50,16 @@ export default function PolitiqueConfidentialitePage() {
         <h2>3. Base légale & durée de conservation</h2>
         <ul>
           <li>
-            <strong>Demandes de devis sans suite :</strong> conservées au
+            <strong>Demandes de devis sans suite,</strong> conservées au
             maximum 3 ans après le dernier échange.
           </li>
           <li>
-            <strong>Clients & facturation :</strong> conservés conformément aux
+            <strong>Clients & facturation,</strong> conservés conformément aux
             obligations légales et comptables françaises (10 ans pour les pièces
             comptables).
           </li>
           <li>
-            <strong>Droit à l&apos;image :</strong> toute publication de clichés
+            <strong>Droit à l&apos;image,</strong> toute publication de clichés
             identifiables repose sur l&apos;autorisation contractuelle convenue
             avec le client.
           </li>

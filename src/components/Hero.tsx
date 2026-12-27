@@ -67,7 +67,7 @@ export function Hero({ revealed }: HeroProps) {
         >
           <Image
             src={SITE_CONFIG.hero.backgroundImage}
-            alt="NYA SHOOT — Photographie éditoriale à Paris"
+            alt="NYA SHOOT, Photographie éditoriale à Paris"
             fill
             priority
             sizes="100vw"

@@ -11,7 +11,7 @@ export function AboutSection() {
       className="border-t border-black/[0.07] bg-white py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
-        {/* Top row — Alina Kovaleva editorial split with masked heading reveal */}
+        {/* Top row, Alina Kovaleva editorial split with masked heading reveal */}
         <div className="grid gap-6 border-b border-black/[0.08] pb-12 md:grid-cols-12 md:items-end">
           <div className="overflow-hidden md:col-span-5">
             <motion.h2
@@ -98,7 +98,7 @@ export function AboutSection() {
             >
               <Image
                 src={SITE_CONFIG.about.portraitImage}
-                alt="NYA SHOOT — Esthétique éditoriale à Paris"
+                alt="NYA SHOOT, Esthétique éditoriale à Paris"
                 fill
                 sizes="(max-width: 768px) 92vw, 460px"
                 className="object-cover"

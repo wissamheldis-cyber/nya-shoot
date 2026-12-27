@@ -39,52 +39,52 @@ export const SITE_CONFIG = {
   },
   about: {
     quote:
-      "Saisir l’instant juste — entre esthétique éditoriale, flash direct urbain et lumière naturelle.",
+      "Saisir l’instant juste, entre esthétique éditoriale, flash direct urbain et lumière naturelle.",
     paragraphs: [
       "Basée à Paris, NYA SHOOT accompagne les marques, studios, athlètes, créateurs et couples dans la création d’images photographiques et vidéo à l’esthétique affirmée.",
-      "Du contraste tranché au flash direct en environnement urbain — pour la mode, le sport et les événements — jusqu’à la douceur d’une lumière naturelle en reportage mariage ou en studio Pilates, chaque projet est pensé avec exigence, simplicité et naturel.",
-      "[À compléter : ajoutez ici quelques lignes personnelles sur votre parcours et votre sensibilité visuelle.]",
+      "Du contraste tranché au flash direct en environnement urbain, pour la mode, le sport et les événements, jusqu’à la douceur d’une lumière naturelle en reportage mariage ou en studio Pilates, chaque projet est pensé avec exigence, simplicité et naturel.",
+      "[À compléter, ajoutez ici quelques lignes personnelles sur votre parcours et votre sensibilité visuelle.]",
     ],
     portraitImage: "/images/mode/mode-01-metro-hoodie-noir.webp",
     facts: [
       { label: "Base", value: "Paris & déplacements" },
-      { label: "Formats", value: "Photo HD · Vidéo · Reels" },
+      { label: "Formats", value: "Photo HD, Vidéo, Reels" },
       { label: "Livraison", value: "Galerie privée triée & retouchée" },
     ],
     gear: [
       {
         category: "Boîtier",
         label: "Appareil photo & vidéo",
-        value: "[À compléter : modèle exact du boîtier]",
+        value: "[À compléter, modèle exact du boîtier]",
         editable: true,
       },
       {
         category: "Optiques",
         label: "Objectifs",
-        value: "[À compléter : ex. 24–70mm f/2.8, 50mm f/1.4]",
+        value: "[À compléter, ex. 24-70mm f/2.8, 50mm f/1.4]",
         editable: true,
       },
       {
         category: "Lumière",
         label: "Éclairage",
-        value: "[À compléter : flash cobra / lumière continue]",
+        value: "[À compléter, flash cobra / lumière continue]",
         editable: true,
       },
       {
         category: "Post-production",
         label: "Traitement",
-        value: "Colorimétrie éditoriale · Tri & livraison rapide",
+        value: "Colorimétrie éditoriale, tri & livraison rapide",
         editable: false,
       },
     ] as GearItem[],
   },
   legal: {
-    ownerFullName: "[À compléter : Prénom et Nom légal]",
+    ownerFullName: "[À compléter, Prénom et Nom légal]",
     businessStatus:
-      "[À compléter : Entreprise individuelle / Micro-entreprise / SASU]",
-    siret: "[À compléter : Numéro SIRET]",
+      "[À compléter, Entreprise individuelle / Micro-entreprise / SASU]",
+    siret: "[À compléter, Numéro SIRET]",
     address:
-      "[À compléter : Adresse de domiciliation professionnelle, Paris, France]",
+      "[À compléter, Adresse de domiciliation professionnelle, Paris, France]",
     vatMention:
       "TVA non applicable, art. 293 B du CGI [À adapter selon régime fiscal]",
     hostName: "Vercel Inc.",

@@ -53,7 +53,7 @@ export function Header() {
           <a
             href="#top"
             className="text-[12px] font-normal tracking-[0.22em] uppercase transition-opacity hover:opacity-70"
-            aria-label="NYA SHOOT — Accueil"
+            aria-label="NYA SHOOT, Accueil"
           >
             {pastHero ? SITE_CONFIG.brandName : SITE_CONFIG.handle}
           </a>

@@ -187,7 +187,7 @@ export function PerspectiveCarousel({
         </div>
       </motion.div>
 
-      {/* Sculptural 3D Curved Horizontal Carousel Track — pure photography */}
+      {/* Sculptural 3D Curved Horizontal Carousel Track, pure photography */}
       <div
         ref={trackRef}
         onMouseEnter={() => setIsPaused(true)}

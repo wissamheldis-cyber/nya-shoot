@@ -163,7 +163,7 @@ export function ServicesVortex({
             Prestations
           </p>
           <p className="text-[13px] font-light text-[#66645F]">
-            Six univers photographiques — cliquez sur une catégorie pour ouvrir sa galerie.
+            Six univers photographiques, cliquez sur une catégorie pour ouvrir sa galerie.
           </p>
         </motion.div>
 
@@ -227,7 +227,7 @@ export function ServicesVortex({
                   <p className="mt-2.5 text-[11px] font-light tracking-[0.02em] text-[#66645F] sm:text-[13px]">
                     {focusedService
                       ? focusedService.shortTagline
-                      : "Pilates · Lifestyle · Sports · Mode · Mariage · Events"}
+                      : "Pilates, Lifestyle, Sports, Mode, Mariage, Events"}
                   </p>
                 </motion.div>
               </AnimatePresence>
