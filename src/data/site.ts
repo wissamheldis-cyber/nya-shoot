@@ -35,7 +35,7 @@ export const SITE_CONFIG = {
   hero: {
     statementLine1: "Photographe & vidéaste basée à Paris.",
     statementLine2: "Mode, mariage, pilates, lifestyle, sport & événements.",
-    backgroundImage: "/images/sports/sports-01-boxeur-nb-bandages.webp",
+    backgroundImage: "/images/mode/mode-03-metro-editorial-bleu.webp",
   },
   about: {
     quote:

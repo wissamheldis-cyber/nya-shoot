@@ -19,10 +19,10 @@ export function Hero() {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-[50%_20%]"
+          className="object-cover object-[50%_38%]"
         />
         {/* Subtle natural legibility vignette only where text sits */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/15 to-black/65" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-black/70" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-transparent to-black/20" />
       </div>
 
