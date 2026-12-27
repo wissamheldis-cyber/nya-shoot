@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site";
 
@@ -36,23 +37,45 @@ export function ContactSection() {
             <p className="text-[11px] font-normal tracking-[0.22em] uppercase text-[#8A8780]">
               Contact
             </p>
-            <h2 className="mt-5 font-display text-3xl font-light leading-[1.15] tracking-[-0.025em] text-[#141413] sm:text-5xl">
-              Un projet, un shooting ou un événement à photographier ?
-            </h2>
-            <p className="mt-5 max-w-md text-[14px] font-light leading-relaxed text-[#66645F]">
+            <div className="mt-5 overflow-hidden">
+              <motion.h2
+                initial={{ y: "100%", opacity: 0 }}
+                whileInView={{ y: "0%", opacity: 1 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                className="font-display text-3xl font-light leading-[1.15] tracking-[-0.025em] text-[#141413] sm:text-5xl"
+              >
+                Un projet, un shooting ou un événement à photographier ?
+              </motion.h2>
+            </div>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-5 max-w-md text-[14px] font-light leading-relaxed text-[#66645F]"
+            >
               Basée à Paris, disponible en Île-de-France et sur déplacement.
               Réponse rapide par WhatsApp ou e-mail.
-            </p>
+            </motion.p>
           </div>
 
           <div className="md:col-span-6 lg:col-span-5 lg:col-start-8">
             <div className="divide-y divide-black/[0.1] border-y border-black/[0.1]">
-              {CONTACT_CHANNELS.map((channel) => (
-                <a
+              {CONTACT_CHANNELS.map((channel, idx) => (
+                <motion.a
                   key={channel.label}
                   href={channel.href}
                   target={channel.external ? "_blank" : undefined}
                   rel={channel.external ? "noopener noreferrer" : undefined}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: idx * 0.09,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   className="group flex items-center justify-between gap-4 py-5 transition-opacity hover:opacity-65"
                 >
                   <div>
@@ -64,7 +87,7 @@ export function ContactSection() {
                     </span>
                   </div>
                   <ArrowUpRight className="h-5 w-5 shrink-0 stroke-[1.25] text-[#141413] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                </motion.a>
               ))}
             </div>
           </div>

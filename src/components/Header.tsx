@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { SITE_CONFIG } from "@/data/site";
 
@@ -14,6 +15,13 @@ const NAV_ITEMS = [
 export function Header() {
   const [pastHero, setPastHero] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     const onScroll = () => {
@@ -59,7 +67,9 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 className={`text-[12px] font-normal tracking-[0.14em] uppercase transition-opacity hover:opacity-100 ${
-                  pastHero ? "text-[#141413]/70 hover:text-[#141413]" : "text-white/80 hover:text-white"
+                  pastHero
+                    ? "text-[#141413]/70 hover:text-[#141413]"
+                    : "text-white/80 hover:text-white"
                 }`}
               >
                 {item.label}
@@ -76,6 +86,15 @@ export function Header() {
             <Menu className="h-5 w-5 stroke-[1.5]" />
           </button>
         </div>
+
+        {/* Hairline scroll progress bar */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: smoothProgress, transformOrigin: "0% 50%" }}
+          className={`h-[1.5px] w-full transition-opacity duration-500 ${
+            pastHero ? "bg-[#141413]/75 opacity-100" : "opacity-0"
+          }`}
+        />
       </header>
 
       {/* Mobile full-screen editorial drawer */}

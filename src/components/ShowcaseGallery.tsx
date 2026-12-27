@@ -35,7 +35,6 @@ export function ShowcaseGallery({
     return GALLERY_PHOTOS.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
-  // Safely clamp index inside the current filtered list
   const safeIndex =
     filteredPhotos.length > 0
       ? ((currentIndex % filteredPhotos.length) + filteredPhotos.length) %
@@ -44,7 +43,6 @@ export function ShowcaseGallery({
 
   const activePhoto = filteredPhotos[safeIndex] ?? filteredPhotos[0];
 
-  // Reset to photo 0 when switching category (unless jumping to a specific photo)
   const handleSelectCategory = useCallback(
     (cat: ServiceCategoryId | "all") => {
       if (cat === activeCategory) return;
@@ -55,7 +53,6 @@ export function ShowcaseGallery({
     [activeCategory, onCategoryChange]
   );
 
-  // Sync if parent changed activeCategory (e.g., from ServicesVortex click)
   const prevCategoryRef = useRef(activeCategory);
   useEffect(() => {
     if (prevCategoryRef.current !== activeCategory) {
@@ -67,7 +64,6 @@ export function ShowcaseGallery({
     }
   }, [activeCategory, focusPhotoId]);
 
-  // Jump to a specific photo when clicked from the 3D Carousel
   useEffect(() => {
     if (!focusPhotoId) return;
     const idx = filteredPhotos.findIndex((p) => p.id === focusPhotoId);
@@ -100,7 +96,6 @@ export function ShowcaseGallery({
     [safeIndex]
   );
 
-  // Keyboard navigation when lightbox is open
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -172,26 +167,30 @@ export function ShowcaseGallery({
           </div>
         </div>
 
-        {/* Pure-Photo Showcase Stage (faithful to Video 3: fast snappy transitions, zero clutter) */}
+        {/* Cinema-Grade 3D Card-Stacking Showcase Stage (Video 3 elevated) */}
         {activePhoto && (
           <div className="mx-auto max-w-[820px]">
-            <div className="relative flex items-center justify-center gap-4 sm:gap-8">
+            <div
+              className="relative flex items-center justify-center gap-4 sm:gap-8"
+              style={{ perspective: "1400px" }}
+            >
               {/* Previous arrow (desktop) */}
               <button
                 type="button"
                 onClick={handlePrev}
                 data-testid="showcase-prev"
-                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:border-black/35 hover:text-[#141413] sm:flex"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:scale-105 hover:border-black/35 hover:text-[#141413] sm:flex"
                 aria-label="Photo précédente"
               >
                 <ChevronLeft className="h-5 w-5 stroke-[1.25]" />
               </button>
 
-              {/* Main pure-photo stage */}
+              {/* Pure-photo 3D perspective stage */}
               <div
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
-                className="relative h-[460px] w-full max-w-[440px] overflow-hidden rounded-[18px] bg-[#F3F1EC] sm:h-[520px] sm:max-w-[480px]"
+                className="relative h-[450px] w-full max-w-[440px] overflow-hidden rounded-[20px] bg-[#F3F1EC] shadow-[0_24px_60px_-24px_rgba(20,20,19,0.22)] sm:h-[520px] sm:max-w-[480px]"
+                style={{ perspective: "1400px" }}
               >
                 <AnimatePresence
                   initial={false}
@@ -203,31 +202,35 @@ export function ShowcaseGallery({
                     custom={direction}
                     initial={{
                       opacity: 0,
-                      x: direction > 0 ? 56 : -56,
-                      scale: 0.96,
+                      x: direction > 0 ? 78 : -78,
+                      rotateY: direction > 0 ? 14 : -14,
+                      scale: 0.92,
                     }}
                     animate={{
                       opacity: 1,
                       x: 0,
+                      rotateY: 0,
                       scale: 1,
                     }}
                     exit={{
                       opacity: 0,
-                      x: direction > 0 ? -56 : 56,
-                      scale: 0.96,
+                      x: direction > 0 ? -72 : 72,
+                      rotateY: direction > 0 ? -12 : 12,
+                      scale: 0.9,
                     }}
                     transition={{
-                      duration: 0.28,
+                      duration: 0.36,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="absolute inset-0 h-full w-full"
+                    style={{ transformStyle: "preserve-3d" }}
                   >
                     <Image
                       src={activePhoto.src}
                       alt={activePhoto.alt}
                       fill
                       priority
-                      sizes="(max-width: 640px) 92vw, 540px"
+                      sizes="(max-width: 640px) 92vw, 480px"
                       className="object-cover"
                     />
                   </motion.div>
@@ -248,7 +251,7 @@ export function ShowcaseGallery({
                 type="button"
                 onClick={handleNext}
                 data-testid="showcase-next"
-                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:border-black/35 hover:text-[#141413] sm:flex"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:scale-105 hover:border-black/35 hover:text-[#141413] sm:flex"
                 aria-label="Photo suivante"
               >
                 <ChevronRight className="h-5 w-5 stroke-[1.25]" />
@@ -256,7 +259,7 @@ export function ShowcaseGallery({
             </div>
 
             {/* Quiet caption & counter bar under the stage */}
-            <div className="mx-auto mt-5 flex max-w-[540px] items-center justify-between text-[12px] text-[#66645F]">
+            <div className="mx-auto mt-5 flex max-w-[480px] items-center justify-between text-[12px] text-[#66645F]">
               <span className="font-normal text-[#141413]">
                 {activePhoto.title}
               </span>
@@ -289,19 +292,29 @@ export function ShowcaseGallery({
           </div>
         )}
 
-        {/* Airy editorial contact sheet grid (pure photography, generous gallery whitespace) */}
+        {/* Airy editorial contact sheet grid with staggered subtle reveals */}
         <div className="mt-16 grid grid-cols-2 gap-4 sm:mt-20 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
           {filteredPhotos.map((photo, idx) => {
             const isCurrent = idx === safeIndex;
             return (
-              <button
+              <motion.button
                 key={photo.id}
+                data-cursor="view"
                 type="button"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{
+                  duration: 0.55,
+                  delay: Math.min((idx % 4) * 0.06, 0.24),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                whileHover={{ y: -4 }}
                 onClick={() => handlePickIndex(idx)}
                 className={`group relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#F3F1EC] transition-all duration-300 focus:outline-none ${
                   isCurrent
                     ? "ring-2 ring-[#141413] ring-offset-2 ring-offset-white"
-                    : "opacity-85 hover:opacity-100"
+                    : "opacity-88 hover:opacity-100"
                 }`}
                 aria-label={`Afficher ${photo.title}`}
               >
@@ -310,9 +323,9 @@ export function ShowcaseGallery({
                   alt={photo.alt}
                   fill
                   sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 23vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -325,7 +338,7 @@ export function ShowcaseGallery({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.22 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-[#F8F7F4]/96 p-4 backdrop-blur-md sm:p-10"
             onClick={() => setLightboxOpen(false)}
           >
