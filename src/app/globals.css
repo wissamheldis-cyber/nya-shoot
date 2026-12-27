@@ -1,74 +1,34 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-obsidian: #070707;
-  --color-surface: #0e0e10;
-  --color-gallery: #f7f6f3;
-  --color-ink: #111111;
-  --font-display: var(--font-syne), system-ui, sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-  background-color: #070707;
-  color: #f7f6f3;
-  overflow-x: clip;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8F7F4;
+    color: #141413;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F8F7F4;
+    color: #141413;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #141413;
+    color: #F8F7F4;
+  }
 }
 
-body {
-  background-color: #070707;
-  color: #f7f6f3;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  overflow-x: clip;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-::selection {
-  background-color: #f7f6f3;
-  color: #070707;
-}
-
-/* Subtle architectural scrollbar hiding for horizontal rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-@keyframes slowOrbit {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes slowOrbitReverse {
-  from {
-    transform: rotate(360deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-.animate-orbit-slow {
-  animation: slowOrbit 42s linear infinite;
-}
-
-.animate-orbit-reverse {
-  animation: slowOrbitReverse 58s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-orbit-slow,
-  .animate-orbit-reverse {
-    animation: none;
-  }
 }

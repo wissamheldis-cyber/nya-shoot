@@ -1,450 +1,379 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Maximize2,
-  X,
-  Zap,
-  Pause,
-  Grid,
-} from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { GALLERY_PHOTOS, type GalleryPhoto } from "@/data/galleries";
 import { SERVICES, type ServiceCategoryId } from "@/data/site";
-import {
-  GALLERY_PHOTOS,
-  getPhotosByCategory,
-  getCategoryCount,
-  type GalleryPhoto,
-} from "@/data/galleries";
 
 interface ShowcaseGalleryProps {
   activeCategory: ServiceCategoryId | "all";
-  onChangeCategory: (cat: ServiceCategoryId | "all") => void;
-  selectedPhotoId: string | null;
-  onClearSelectedPhoto: () => void;
+  onCategoryChange: (category: ServiceCategoryId | "all") => void;
+  focusPhotoId: string | null;
+  onClearFocusPhoto: () => void;
 }
+
+const FILTER_TABS: { id: ServiceCategoryId | "all"; label: string }[] = [
+  { id: "all", label: "Tous" },
+  ...SERVICES.map((s) => ({ id: s.id, label: s.label })),
+];
 
 export function ShowcaseGallery({
   activeCategory,
-  onChangeCategory,
-  selectedPhotoId,
-  onClearSelectedPhoto,
+  onCategoryChange,
+  focusPhotoId,
+  onClearFocusPhoto,
 }: ShowcaseGalleryProps) {
-  const photos: GalleryPhoto[] = getPhotosByCategory(activeCategory);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [rapidMode, setRapidMode] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
 
-  // Sync index when category changes or specific photo is requested
+  const filteredPhotos: GalleryPhoto[] = useMemo(() => {
+    if (activeCategory === "all") return GALLERY_PHOTOS;
+    return GALLERY_PHOTOS.filter((p) => p.category === activeCategory);
+  }, [activeCategory]);
+
+  // Safely clamp index inside the current filtered list
+  const safeIndex =
+    filteredPhotos.length > 0
+      ? ((currentIndex % filteredPhotos.length) + filteredPhotos.length) %
+        filteredPhotos.length
+      : 0;
+
+  const activePhoto = filteredPhotos[safeIndex] ?? filteredPhotos[0];
+
+  // Reset to photo 0 when switching category (unless jumping to a specific photo)
+  const handleSelectCategory = useCallback(
+    (cat: ServiceCategoryId | "all") => {
+      if (cat === activeCategory) return;
+      setDirection(1);
+      setCurrentIndex(0);
+      onCategoryChange(cat);
+    },
+    [activeCategory, onCategoryChange]
+  );
+
+  // Sync if parent changed activeCategory (e.g., from ServicesVortex click)
+  const prevCategoryRef = useRef(activeCategory);
   useEffect(() => {
-    if (selectedPhotoId) {
-      const idx = photos.findIndex((p) => p.id === selectedPhotoId);
-      if (idx !== -1) {
-        setCurrentIndex(idx);
-        onClearSelectedPhoto();
-        return;
+    if (prevCategoryRef.current !== activeCategory) {
+      prevCategoryRef.current = activeCategory;
+      if (!focusPhotoId) {
+        setDirection(1);
+        setCurrentIndex(0);
       }
     }
-    setCurrentIndex(0);
-  }, [activeCategory, selectedPhotoId, photos, onClearSelectedPhoto]);
+  }, [activeCategory, focusPhotoId]);
 
-  const safeIndex = currentIndex < photos.length ? currentIndex : 0;
-  const activePhoto = photos[safeIndex] ?? GALLERY_PHOTOS[0];
-
-  const goNext = useCallback(() => {
-    setDirection(1);
-    setCurrentIndex((prev) => (prev + 1) % photos.length);
-  }, [photos.length]);
-
-  const goPrev = useCallback(() => {
-    setDirection(-1);
-    setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
-  }, [photos.length]);
-
-  // Rapid Showcase Mode (faithful to Ref Video 3 — snappy Jitter Showcase cadence)
+  // Jump to a specific photo when clicked from the 3D Carousel
   useEffect(() => {
-    if (!rapidMode || lightboxOpen) return;
-    const id = setInterval(goNext, 1150);
-    return () => clearInterval(id);
-  }, [rapidMode, lightboxOpen, goNext]);
+    if (!focusPhotoId) return;
+    const idx = filteredPhotos.findIndex((p) => p.id === focusPhotoId);
+    if (idx >= 0) {
+      setDirection(1);
+      setCurrentIndex(idx);
+      onClearFocusPhoto();
+    }
+  }, [focusPhotoId, filteredPhotos, onClearFocusPhoto]);
+
+  const handleNext = useCallback(() => {
+    if (filteredPhotos.length <= 1) return;
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % filteredPhotos.length);
+  }, [filteredPhotos.length]);
+
+  const handlePrev = useCallback(() => {
+    if (filteredPhotos.length <= 1) return;
+    setDirection(-1);
+    setCurrentIndex(
+      (prev) => (prev - 1 + filteredPhotos.length) % filteredPhotos.length
+    );
+  }, [filteredPhotos.length]);
+
+  const handlePickIndex = useCallback(
+    (idx: number) => {
+      setDirection(idx >= safeIndex ? 1 : -1);
+      setCurrentIndex(idx);
+    },
+    [safeIndex]
+  );
 
   // Keyboard navigation when lightbox is open
   useEffect(() => {
     if (!lightboxOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightboxOpen(false);
-      else if (e.key === "ArrowRight") goNext();
-      else if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") handleNext();
+      if (e.key === "ArrowLeft") handlePrev();
     };
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [lightboxOpen, goNext, goPrev]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightboxOpen, handleNext, handlePrev]);
 
-  const activeServiceMeta =
-    activeCategory === "all"
-      ? null
-      : SERVICES.find((s) => s.id === activeCategory);
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) handleNext();
+      else handlePrev();
+    }
+  };
 
   return (
     <section
       id="galerie"
-      className="relative py-20 sm:py-28 bg-[#070707] border-t border-white/10"
+      className="border-t border-black/[0.07] bg-white py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Header + Rapid Showcase toggle */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-          <div>
-            <p className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.26em] text-white/50 mb-2">
-              02 — GALERIE DYNAMIQUE · SHOWCASE
-            </p>
-            <h2 className="font-[family-name:var(--font-syne)] text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-[#F7F6F3]">
-              {activeServiceMeta ? activeServiceMeta.label : "TOUTES LES SÉRIES"}
-            </h2>
-            {activeServiceMeta && (
-              <p className="mt-2 text-sm text-white/60 max-w-xl">
-                {activeServiceMeta.description}
-              </p>
-            )}
-          </div>
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+        {/* Top row: quiet eyebrow + minimal underlined category filter tabs */}
+        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-black/[0.07] pb-6 md:flex-row md:items-end">
+          <p className="text-[11px] font-normal tracking-[0.22em] uppercase text-[#8A8780]">
+            Galerie
+          </p>
 
-          <div className="flex items-center gap-3 self-start md:self-end">
-            <button
-              type="button"
-              onClick={() => setRapidMode((v) => !v)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                rapidMode
-                  ? "bg-[#F7F6F3] text-[#070707] border-[#F7F6F3]"
-                  : "bg-white/5 text-white/80 border-white/15 hover:bg-white/10"
-              }`}
-            >
-              {rapidMode ? (
-                <>
-                  <Pause className="w-3.5 h-3.5" />
-                  Stop Showcase
-                </>
-              ) : (
-                <>
-                  <Zap className="w-3.5 h-3.5" />
-                  Mode Showcase
-                </>
-              )}
-            </button>
+          <div
+            role="tablist"
+            aria-label="Filtrer par catégorie"
+            className="no-scrollbar flex items-center gap-6 overflow-x-auto pb-1 sm:gap-8"
+          >
+            {FILTER_TABS.map((tab) => {
+              const isActive = activeCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectCategory(tab.id)}
+                  className={`relative shrink-0 pb-1.5 text-[13px] transition-colors ${
+                    isActive
+                      ? "font-medium text-[#141413]"
+                      : "font-light text-[#78756E] hover:text-[#141413]"
+                  }`}
+                >
+                  {tab.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeGalleryTab"
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[#141413]"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Category Filter Pills (clean horizontal scroll on iPhone) */}
-        <div
-          role="tablist"
-          aria-label="Filtrer par catégorie de shooting"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-8"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeCategory === "all"}
-            onClick={() => onChangeCategory("all")}
-            className={`shrink-0 rounded-full px-4 py-2 font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-[0.16em] transition-all cursor-pointer ${
-              activeCategory === "all"
-                ? "bg-[#F7F6F3] text-[#070707] font-semibold"
-                : "border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30"
-            }`}
-          >
-            Tous ({GALLERY_PHOTOS.length})
-          </button>
-          {SERVICES.map((service) => {
-            const count = getCategoryCount(service.id);
-            const selected = activeCategory === service.id;
+        {/* Pure-Photo Showcase Stage (faithful to Video 3: fast snappy transitions, zero clutter) */}
+        {activePhoto && (
+          <div className="mx-auto max-w-[820px]">
+            <div className="relative flex items-center justify-center gap-4 sm:gap-8">
+              {/* Previous arrow (desktop) */}
+              <button
+                type="button"
+                onClick={handlePrev}
+                data-testid="showcase-prev"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:border-black/35 hover:text-[#141413] sm:flex"
+                aria-label="Photo précédente"
+              >
+                <ChevronLeft className="h-5 w-5 stroke-[1.25]" />
+              </button>
+
+              {/* Main pure-photo stage */}
+              <div
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                className="relative h-[460px] w-full max-w-[440px] overflow-hidden rounded-[18px] bg-[#F3F1EC] sm:h-[520px] sm:max-w-[480px]"
+              >
+                <AnimatePresence
+                  initial={false}
+                  mode="sync"
+                  custom={direction}
+                >
+                  <motion.div
+                    key={activePhoto.id}
+                    custom={direction}
+                    initial={{
+                      opacity: 0,
+                      x: direction > 0 ? 56 : -56,
+                      scale: 0.96,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      x: 0,
+                      scale: 1,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      x: direction > 0 ? -56 : 56,
+                      scale: 0.96,
+                    }}
+                    transition={{
+                      duration: 0.28,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="absolute inset-0 h-full w-full"
+                  >
+                    <Image
+                      src={activePhoto.src}
+                      alt={activePhoto.alt}
+                      fill
+                      priority
+                      sizes="(max-width: 640px) 92vw, 540px"
+                      className="object-cover"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  className="absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-[#141413] backdrop-blur-sm transition-transform hover:scale-105"
+                  aria-label="Agrandir la photo"
+                >
+                  <Maximize2 className="h-3.5 w-3.5 stroke-[1.5]" />
+                </button>
+              </div>
+
+              {/* Next arrow (desktop) */}
+              <button
+                type="button"
+                onClick={handleNext}
+                data-testid="showcase-next"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-[#141413]/75 transition-all hover:border-black/35 hover:text-[#141413] sm:flex"
+                aria-label="Photo suivante"
+              >
+                <ChevronRight className="h-5 w-5 stroke-[1.25]" />
+              </button>
+            </div>
+
+            {/* Quiet caption & counter bar under the stage */}
+            <div className="mx-auto mt-5 flex max-w-[540px] items-center justify-between text-[12px] text-[#66645F]">
+              <span className="font-normal text-[#141413]">
+                {activePhoto.title}
+              </span>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-[#141413] sm:hidden"
+                  aria-label="Photo précédente"
+                >
+                  <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
+                </button>
+                <span
+                  data-testid="showcase-counter"
+                  className="tabular-nums text-[12px] font-light text-[#8A8780]"
+                >
+                  {safeIndex + 1} / {filteredPhotos.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 text-[#141413] sm:hidden"
+                  aria-label="Photo suivante"
+                >
+                  <ChevronRight className="h-4 w-4 stroke-[1.5]" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Airy editorial contact sheet grid (pure photography, generous gallery whitespace) */}
+        <div className="mt-16 grid grid-cols-2 gap-4 sm:mt-20 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          {filteredPhotos.map((photo, idx) => {
+            const isCurrent = idx === safeIndex;
             return (
               <button
-                key={service.id}
+                key={photo.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => onChangeCategory(service.id)}
-                className={`shrink-0 rounded-full px-4 py-2 font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-[0.16em] transition-all cursor-pointer ${
-                  selected
-                    ? "bg-[#F7F6F3] text-[#070707] font-semibold"
-                    : "border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30"
+                onClick={() => handlePickIndex(idx)}
+                className={`group relative aspect-[3/4] overflow-hidden rounded-[12px] bg-[#F3F1EC] transition-all duration-300 focus:outline-none ${
+                  isCurrent
+                    ? "ring-2 ring-[#141413] ring-offset-2 ring-offset-white"
+                    : "opacity-85 hover:opacity-100"
                 }`}
+                aria-label={`Afficher ${photo.title}`}
               >
-                {service.label} ({count})
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 23vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
               </button>
             );
           })}
         </div>
-
-        {/* Main Kinetic Showcase Frame (Ref Video 3) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div
-            className="lg:col-span-8 relative rounded-[24px] border border-white/15 bg-[#0c0c0e] overflow-hidden min-h-[420px] sm:min-h-[560px] flex items-center justify-center p-4 sm:p-8"
-            onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
-            onTouchEnd={(e) => {
-              if (touchStartX === null) return;
-              const delta = e.changedTouches[0].clientX - touchStartX;
-              if (delta > 40) goPrev();
-              else if (delta < -40) goNext();
-              setTouchStartX(null);
-            }}
-          >
-            {/* Subtle editorial background glow */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.05),transparent_70%)]"
-            />
-
-            {/* Snappy kinetic card stack transition */}
-            <div className="relative w-full h-[380px] sm:h-[500px] flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="popLayout" custom={direction}>
-                <motion.div
-                  key={activePhoto.id}
-                  custom={direction}
-                  initial={{
-                    opacity: 0,
-                    x: direction > 0 ? 110 : -110,
-                    scale: 0.9,
-                    rotate: direction > 0 ? 2.5 : -2.5,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    x: 0,
-                    scale: 1,
-                    rotate: 0,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    x: direction > 0 ? -110 : 110,
-                    scale: 0.9,
-                    rotate: direction > 0 ? -2.5 : 2.5,
-                  }}
-                  transition={{
-                    duration: 0.34,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="relative max-h-full max-w-full flex items-center justify-center"
-                >
-                  <img
-                    src={activePhoto.src}
-                    alt={activePhoto.alt}
-                    onClick={() => setLightboxOpen(true)}
-                    className="max-h-[370px] sm:max-h-[490px] w-auto max-w-full rounded-[16px] object-contain shadow-[0_24px_80px_rgba(0,0,0,0.9)] border border-white/15 cursor-zoom-in"
-                  />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Top-left counter & Top-right fullscreen */}
-            <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-              <span className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.2em] rounded-full bg-black/65 backdrop-blur-md border border-white/15 px-3 py-1 text-white/90">
-                {String(safeIndex + 1).padStart(2, "0")} /{" "}
-                {String(photos.length).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(true)}
-                className="pointer-events-auto inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
-                aria-label="Ouvrir en plein écran"
-              >
-                <Maximize2 className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Left/Right Navigation Controls */}
-            <button
-              type="button"
-              onClick={goPrev}
-              className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white hover:bg-[#F7F6F3] hover:text-[#070707] transition-all cursor-pointer"
-              aria-label="Photo précédente"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/65 backdrop-blur-md border border-white/20 text-white hover:bg-[#F7F6F3] hover:text-[#070707] transition-all cursor-pointer"
-              aria-label="Photo suivante"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* Right Metadata & Quick Thumbnail Rail */}
-          <div className="lg:col-span-4 rounded-[24px] border border-white/12 bg-[#0c0c0e] p-5 sm:p-6 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3 font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.2em] text-white/50">
-                <span>CLICHÉ ACTIF</span>
-                <span className="text-white/90">{activePhoto.category}</span>
-              </div>
-              <h3 className="font-[family-name:var(--font-syne)] text-2xl font-bold text-[#F7F6F3]">
-                {activePhoto.title}
-              </h3>
-              <p className="text-sm text-white/65 leading-relaxed">
-                {activePhoto.alt}
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                  <span className="block font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.18em] text-white/40">
-                    LIEU / CONTEXTE
-                  </span>
-                  <span className="mt-1 block text-xs font-medium text-white/90">
-                    {activePhoto.location}
-                  </span>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                  <span className="block font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.18em] text-white/40">
-                    FORMAT
-                  </span>
-                  <span className="mt-1 block text-xs font-medium text-white/90 uppercase">
-                    {activePhoto.orientation === "landscape" ? "Paysage 4:3" : "Portrait 3:4"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Thumbnail Strip */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.2em] text-white/45">
-                <span className="inline-flex items-center gap-1.5">
-                  <Grid className="w-3 h-3" />
-                  SÉLECTION RAPIDE
-                </span>
-                <span>{photos.length} PHOTOS</span>
-              </div>
-              <div className="grid grid-cols-4 gap-2 max-h-[210px] overflow-y-auto pr-1">
-                {photos.map((photo, idx) => (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => {
-                      setDirection(idx >= safeIndex ? 1 : -1);
-                      setCurrentIndex(idx);
-                    }}
-                    className={`relative aspect-square rounded-lg overflow-hidden border transition-all cursor-pointer ${
-                      idx === safeIndex
-                        ? "border-white ring-1 ring-white scale-[0.98]"
-                        : "border-white/10 opacity-55 hover:opacity-100"
-                    }`}
-                    aria-label={`Voir ${photo.title}`}
-                  >
-                    <img
-                      src={photo.src}
-                      alt=""
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Full Editorial Grid View of Active Category */}
-        <div className="mt-12">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
-            <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-[0.2em] text-white/55">
-              PLANCHE CONTACT — {activeServiceMeta ? activeServiceMeta.label : "ARCHIVE COMPLÈTE"}
-            </span>
-            <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs text-white/45">
-              Cliquez pour agrandir
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {photos.map((photo, idx) => (
-              <motion.button
-                key={photo.id}
-                type="button"
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.35 }}
-                onClick={() => {
-                  setCurrentIndex(idx);
-                  setLightboxOpen(true);
-                }}
-                className="group relative aspect-[3/4] rounded-[16px] overflow-hidden border border-white/10 bg-[#111] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-              >
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3.5">
-                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[9px] uppercase tracking-[0.2em] text-white/75">
-                    {photo.category} · {photo.location}
-                  </span>
-                  <span className="font-[family-name:var(--font-syne)] text-sm font-bold text-white">
-                    {photo.title}
-                  </span>
-                </div>
-              </motion.button>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Pure minimal fullscreen lightbox */}
       <AnimatePresence>
-        {lightboxOpen && (
+        {lightboxOpen && activePhoto && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8"
-            role="dialog"
-            aria-modal="true"
-            aria-label={activePhoto.title}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#F8F7F4]/96 p-4 backdrop-blur-md sm:p-10"
+            onClick={() => setLightboxOpen(false)}
           >
-            <div className="absolute top-4 left-4 right-4 sm:top-6 sm:left-8 sm:right-8 flex items-center justify-between">
-              <div className="font-[family-name:var(--font-jetbrains-mono)] text-xs uppercase tracking-[0.2em] text-white/75">
-                {activePhoto.category} — {activePhoto.title} ({safeIndex + 1}/{photos.length})
-              </div>
-              <button
-                type="button"
-                onClick={() => setLightboxOpen(false)}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 bg-white/10 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
-                aria-label="Fermer le plein écran"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-black/15 text-[#141413] transition-colors hover:bg-black/5"
+              aria-label="Fermer"
+            >
+              <X className="h-5 w-5 stroke-[1.5]" />
+            </button>
 
-            <div className="relative max-w-5xl max-h-[82vh] flex items-center justify-center">
-              <img
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handlePrev();
+              }}
+              className="absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-white/80 text-[#141413] hover:bg-white sm:left-8"
+              aria-label="Photo précédente"
+            >
+              <ChevronLeft className="h-5 w-5 stroke-[1.5]" />
+            </button>
+
+            <div
+              className="relative h-[82vh] w-full max-w-[900px]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Image
                 src={activePhoto.src}
                 alt={activePhoto.alt}
-                className="max-h-[80vh] max-w-full rounded-xl object-contain shadow-2xl"
+                fill
+                sizes="90vw"
+                className="object-contain"
               />
             </div>
 
-            <div className="mt-4 flex items-center gap-4">
-              <button
-                type="button"
-                onClick={goPrev}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-[0.16em] text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Précédent
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-[family-name:var(--font-jetbrains-mono)] uppercase tracking-[0.16em] text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
-              >
-                Suivant
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleNext();
+              }}
+              className="absolute right-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-white/80 text-[#141413] hover:bg-white sm:right-8"
+              aria-label="Photo suivante"
+            >
+              <ChevronRight className="h-5 w-5 stroke-[1.5]" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

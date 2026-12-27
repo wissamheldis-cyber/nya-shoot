@@ -1,149 +1,250 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { SERVICES, type ServiceCategoryId } from "@/data/site";
-import { getCategoryCount } from "@/data/galleries";
+import { GALLERY_PHOTOS } from "@/data/galleries";
 
 interface ServicesVortexProps {
   activeCategory: ServiceCategoryId | "all";
   onSelectService: (category: ServiceCategoryId) => void;
 }
 
+// Secondary outer-ring ambient tiles for true layered "Black Hole" vortex depth (Video 2)
+const OUTER_TILES = [
+  "/images/mariage/mariage-09-robe-escalier-chateau.webp",
+  "/images/pilates/pilates-05-gotham-tapis.webp",
+  "/images/mode/mode-02-maison-martineau-dos.webp",
+  "/images/sports/sports-02-combattant-maillot.webp",
+  "/images/events/events-02-equipe-event-flash.webp",
+  "/images/lifestyle/lifestyle-02-portrait-flash-pierre.webp",
+];
+
 export function ServicesVortex({
   activeCategory,
   onSelectService,
 }: ServicesVortexProps) {
   const [hoveredId, setHoveredId] = useState<ServiceCategoryId | null>(null);
+  const hoveredRef = useRef<ServiceCategoryId | null>(null);
+  const primaryRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const outerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const p of GALLERY_PHOTOS) {
+      map[p.category] = (map[p.category] ?? 0) + 1;
+    }
+    return map;
+  }, []);
+
+  useEffect(() => {
+    hoveredRef.current = hoveredId;
+  }, [hoveredId]);
+
+  useEffect(() => {
+    let rafId = 0;
+    let angle = 0;
+    let lastTime = performance.now();
+
+    const animate = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      // Slow down gracefully on hover
+      const speed = hoveredRef.current ? 0.065 : 0.24;
+      angle += dt * speed;
+
+      const stage = stageRef.current;
+      const stageW = stage ? stage.clientWidth : 960;
+      const stageH = stage ? stage.clientHeight : 540;
+      const isCompact = stageW < 640;
+
+      // Primary 6 service cards swirling in a 3D radial vortex around the centered title
+      const rx1 = isCompact ? stageW * 0.34 : Math.min(stageW * 0.31, 310);
+      const ry1 = isCompact ? stageH * 0.31 : Math.min(stageH * 0.34, 185);
+
+      for (let i = 0; i < SERVICES.length; i++) {
+        const el = primaryRefs.current[i];
+        if (!el) continue;
+        const service = SERVICES[i];
+        const isHovered = hoveredRef.current === service.id;
+
+        const theta = angle + (i / SERVICES.length) * Math.PI * 2;
+        // Subtle radial vortex breathing pulse
+        const breathe = 1 + Math.sin(angle * 1.4 + i * 1.1) * 0.06;
+        const x = Math.cos(theta) * rx1 * breathe;
+        const y = Math.sin(theta) * ry1 * breathe;
+        const depth = (Math.sin(theta) + 1) / 2; // 0 (back) .. 1 (front)
+        const baseScale = 0.84 + depth * 0.24;
+        const scale = isHovered ? 1.14 : baseScale;
+        const tilt = Math.cos(theta) * 5;
+        const zIndex = isHovered ? 40 : Math.round(12 + depth * 18);
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${tilt.toFixed(2)}deg)`;
+        el.style.zIndex = String(zIndex);
+        el.style.opacity = isHovered
+          ? "1"
+          : (0.76 + depth * 0.24).toFixed(3);
+      }
+
+      // Outer depth ring (counter-drifting subtly for true Black Hole vortex motion)
+      const rx2 = isCompact ? stageW * 0.48 : Math.min(stageW * 0.44, 460);
+      const ry2 = isCompact ? stageH * 0.43 : Math.min(stageH * 0.44, 240);
+
+      for (let i = 0; i < OUTER_TILES.length; i++) {
+        const el = outerRefs.current[i];
+        if (!el) continue;
+        const theta = -angle * 0.55 + (i / OUTER_TILES.length) * Math.PI * 2 + 0.5;
+        const x = Math.cos(theta) * rx2;
+        const y = Math.sin(theta) * ry2;
+        const depth = (Math.cos(theta) + 1) / 2;
+        const scale = 0.62 + depth * 0.16;
+
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        el.style.opacity = (0.28 + depth * 0.24).toFixed(3);
+      }
+
+      rafId = window.requestAnimationFrame(animate);
+    };
+
+    rafId = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const focusedService = useMemo(
+    () => SERVICES.find((s) => s.id === hoveredId) ?? null,
+    [hoveredId]
+  );
 
   return (
     <section
-      id="services"
-      className="relative py-20 sm:py-28 bg-[#070707] border-t border-white/10 overflow-hidden"
+      id="prestations"
+      className="border-t border-black/[0.07] bg-[#F8F7F4] py-20 sm:py-28"
     >
-      {/* Black Hole / Dimension Concentric Swirling Vortex Backdrop (Ref Video 2) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-      >
-        <div className="relative w-[780px] h-[780px] sm:w-[1050px] sm:h-[1050px] flex items-center justify-center">
-          {/* Outer gravitational ring */}
-          <div className="absolute inset-0 rounded-full border border-white/[0.06] animate-orbit-slow" />
-          <div className="absolute inset-[11%] rounded-full border border-dashed border-white/[0.08] animate-orbit-reverse" />
-          <div className="absolute inset-[24%] rounded-full border border-white/[0.07] animate-orbit-slow" />
-          <div className="absolute inset-[37%] rounded-full border border-white/[0.1] animate-orbit-reverse" />
-          {/* Event horizon glow */}
-          <div className="w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.09)_0%,rgba(7,7,7,0.95)_62%,transparent_100%)] blur-xl" />
-        </div>
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Fixed Editorial Centerpiece Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
-          <p className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.26em] text-white/50 mb-3">
-            01 — SERVICES & PRESTATIONS
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
+        {/* Quiet editorial section header */}
+        <div className="mb-10 flex flex-col justify-between gap-3 sm:mb-12 sm:flex-row sm:items-end">
+          <p className="text-[11px] font-normal tracking-[0.22em] uppercase text-[#8A8780]">
+            Prestations
           </p>
-          <h2 className="font-[family-name:var(--font-syne)] text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-[#F7F6F3]">
-            Entrez dans la dimension.
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed">
-            Cliquez sur une prestation pour ouvrir immédiatement sa galerie dédiée et
-            découvrir les shootings réalisés par NYA SHOOT.
+          <p className="text-[13px] font-light text-[#66645F]">
+            Six univers photographiques — cliquez sur une catégorie pour ouvrir sa galerie.
           </p>
         </div>
 
-        {/* Interactive Orbital Grid of 6 Clickable Service Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {/* True Black Hole Radial Vortex Stage (faithful to Video 2) */}
+        <div
+          ref={stageRef}
+          className="relative flex h-[440px] w-full items-center justify-center overflow-hidden rounded-[28px] border border-black/[0.07] bg-[#EFECE6] sm:h-[560px]"
+        >
+          {/* Subtle architectural radial guide rings */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute h-[320px] w-[320px] rounded-full border border-black/[0.045] sm:h-[460px] sm:w-[680px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute h-[180px] w-[180px] rounded-full border border-black/[0.045] sm:h-[260px] sm:w-[380px]"
+          />
+
+          {/* Outer depth vortex tiles */}
+          {OUTER_TILES.map((src, idx) => (
+            <div
+              key={src}
+              ref={(el) => {
+                outerRefs.current[idx] = el;
+              }}
+              aria-hidden="true"
+              className="pointer-events-none absolute h-20 w-20 overflow-hidden rounded-[18px] bg-[#E2DED6] sm:h-24 sm:w-24"
+              style={{ willChange: "transform, opacity" }}
+            >
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="96px"
+                className="object-cover"
+              />
+            </div>
+          ))}
+
+          {/* Centered focal title in the eye of the vortex */}
+          <div className="pointer-events-none relative z-30 flex max-w-[260px] flex-col items-center text-center sm:max-w-[320px]">
+            <h2 className="font-display text-3xl font-light tracking-[-0.025em] text-[#141413] transition-all duration-300 sm:text-5xl">
+              {focusedService ? focusedService.label : "Prestations"}
+            </h2>
+            <p className="mt-2.5 text-[12px] font-light tracking-[0.02em] text-[#66645F] transition-opacity duration-300 sm:text-[13px]">
+              {focusedService
+                ? focusedService.shortTagline
+                : "Pilates · Lifestyle · Sports · Mode · Mariage · Events"}
+            </p>
+          </div>
+
+          {/* Primary 6 interactive orbiting service cards */}
           {SERVICES.map((service, idx) => {
-            const count = getCategoryCount(service.id);
-            const isSelected = activeCategory === service.id;
             const isHovered = hoveredId === service.id;
-
-            // Subtle inward vortex pull vector for each grid position
-            const pullX = idx % 3 === 0 ? 4 : idx % 3 === 2 ? -4 : 0;
-            const pullY = idx < 3 ? 4 : -4;
-
             return (
-              <motion.button
+              <button
                 key={service.id}
+                ref={(el) => {
+                  primaryRefs.current[idx] = el;
+                }}
                 type="button"
-                onClick={() => onSelectService(service.id)}
                 onMouseEnter={() => setHoveredId(service.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                whileHover={{
-                  x: pullX,
-                  y: pullY,
-                  scale: 1.02,
-                }}
-                whileTap={{ scale: 0.98 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className={`group relative text-left rounded-[22px] overflow-hidden border transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer ${
-                  isSelected
-                    ? "border-white/70 bg-[#121214]"
-                    : "border-white/12 bg-[#0d0d0f] hover:border-white/40"
+                onFocus={() => setHoveredId(service.id)}
+                onBlur={() => setHoveredId(null)}
+                onClick={() => onSelectService(service.id)}
+                className={`group absolute h-[96px] w-[96px] overflow-hidden rounded-[22px] bg-[#DCD8CF] shadow-[0_16px_38px_-14px_rgba(20,20,19,0.28)] transition-shadow duration-300 focus:outline-none sm:h-[124px] sm:w-[124px] ${
+                  isHovered
+                    ? "ring-2 ring-[#141413]/70 shadow-[0_24px_48px_-12px_rgba(20,20,19,0.38)]"
+                    : "ring-1 ring-black/[0.06]"
+                }`}
+                style={{ willChange: "transform, opacity" }}
+                aria-label={`Explorer la galerie ${service.label}`}
+              >
+                <Image
+                  src={service.coverImage}
+                  alt={service.label}
+                  fill
+                  sizes="128px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Minimal editorial index row right underneath (clean on desktop & iPhone) */}
+        <div className="mt-10 grid grid-cols-2 border-t border-black/[0.08] sm:grid-cols-3 lg:grid-cols-6">
+          {SERVICES.map((service) => {
+            const isSelected = activeCategory === service.id;
+            const isHover = hoveredId === service.id;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                onMouseEnter={() => setHoveredId(service.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                onClick={() => onSelectService(service.id)}
+                className={`group flex items-baseline justify-between border-b border-black/[0.08] py-4 pr-5 text-left transition-colors ${
+                  isSelected || isHover
+                    ? "text-[#141413]"
+                    : "text-[#66645F] hover:text-[#141413]"
                 }`}
               >
-                {/* Background cropped photo with vortex zoom */}
-                <div className="relative h-64 sm:h-72 w-full overflow-hidden">
-                  <img
-                    src={service.coverImage}
-                    alt={`Prestation ${service.label} — NYA SHOOT`}
-                    loading="lazy"
-                    className={`w-full h-full object-cover transition-all duration-700 ${
-                      isHovered
-                        ? "scale-110 brightness-95"
-                        : "scale-100 brightness-75"
-                    }`}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-[#070707]/45 to-black/20" />
-
-                  {/* Top metadata pills */}
-                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.2em]">
-                    <span className="rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-white/90">
-                      {service.index}
-                    </span>
-                    <span className="rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-white/80">
-                      {count} {count > 1 ? "PHOTOS" : "PHOTO"}
-                    </span>
-                  </div>
-
-                  {/* Floating category title */}
-                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
-                    <div>
-                      <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.2em] text-white/65 mb-1">
-                        {service.shortTagline}
-                      </p>
-                      <h3 className="font-[family-name:var(--font-syne)] text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
-                        {service.label}
-                      </h3>
-                    </div>
-                    <span className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/25 bg-white/10 backdrop-blur-md text-white transition-all duration-300 group-hover:bg-[#F7F6F3] group-hover:text-[#070707] group-hover:rotate-12 shrink-0">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
-
-                {/* Concise service description & deliverables */}
-                <div className="p-5 space-y-3 bg-[#0b0b0d]">
-                  <p className="text-xs sm:text-sm text-white/65 leading-relaxed line-clamp-2">
-                    {service.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {service.deliverables.map((d) => (
-                      <span
-                        key={d}
-                        className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-white/55 border border-white/10 rounded-full px-2.5 py-0.5"
-                      >
-                        {d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.button>
+                <span
+                  className={`text-[14px] font-normal tracking-[-0.01em] transition-all ${
+                    isSelected ? "underline underline-offset-4" : ""
+                  }`}
+                >
+                  {service.label}
+                </span>
+                <span className="text-[11px] font-light text-[#96938C]">
+                  {counts[service.id] ?? 0}
+                </span>
+              </button>
             );
           })}
         </div>

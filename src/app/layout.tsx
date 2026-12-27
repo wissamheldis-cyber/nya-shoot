@@ -1,32 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { SITE_CONFIG } from "@/data/site";
 import { CookieBanner } from "@/components/CookieBanner";
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-syne",
-  display: "swap",
-});
-
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500"],
   variable: "--font-inter",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
+  weight: ["300", "400", "500"],
+  variable: "--font-display",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: "#070707",
+  themeColor: "#F8F7F4",
   width: "device-width",
   initialScale: 1,
 };
@@ -38,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s · NYA SHOOT",
   },
   description:
-    "Portfolio officiel de NYA SHOOT (@nya.shoot), photographe & vidéaste basée à Paris. Pilates, Lifestyle, Sports, Mode, Mariage et Events — esthétique éditoriale, flash direct et lumière naturelle.",
+    "Portfolio de NYA SHOOT (@nya.shoot), photographe & vidéaste basée à Paris. Pilates, Lifestyle, Sports, Mode, Mariage et Events.",
   keywords: [
     "NYA SHOOT",
     "photographe Paris",
@@ -59,13 +52,13 @@ export const metadata: Metadata = {
     siteName: "NYA SHOOT",
     title: "NYA SHOOT — Photographe & Vidéaste à Paris",
     description:
-      "Pilates, Lifestyle, Sports, Mode, Mariage & Events. Direction visuelle éditoriale et reportage sur-mesure à Paris.",
+      "Portfolio photographique à Paris — Mode, Mariage, Pilates, Lifestyle, Sports & Events.",
     images: [
       {
         url: "/images/mode/mode-01-metro-hoodie-noir.webp",
-        width: 1170,
+        width: 1156,
         height: 1526,
-        alt: "NYA SHOOT — Portfolio Photographe & Vidéaste à Paris",
+        alt: "NYA SHOOT — Portfolio Photographe à Paris",
       },
     ],
   },
@@ -88,11 +81,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="fr"
-      className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="min-h-screen bg-[#070707] text-[#F7F6F3] antialiased selection:bg-[#F7F6F3] selection:text-[#070707]">
+    <html lang="fr" className={`${inter.variable} ${dmSans.variable}`}>
+      <body className="min-h-screen bg-[#F8F7F4] text-[#141413] antialiased selection:bg-[#141413] selection:text-[#F8F7F4]">
         {children}
         <CookieBanner />
       </body>

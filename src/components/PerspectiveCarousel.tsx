@@ -1,182 +1,196 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { GALLERY_PHOTOS, type GalleryPhoto } from "@/data/galleries";
-import type { ServiceCategoryId } from "@/data/site";
 
 interface PerspectiveCarouselProps {
-  onSelectPhoto: (category: ServiceCategoryId, photoId: string) => void;
+  onSelectPhoto: (photo: GalleryPhoto) => void;
 }
 
-export function PerspectiveCarousel({ onSelectPhoto }: PerspectiveCarouselProps) {
-  const cards: GalleryPhoto[] = GALLERY_PHOTOS.filter((p) => p.featuredInCarousel);
-  const total = cards.length;
-  const [activeIndex, setActiveIndex] = useState(0);
+const FEATURED_PHOTOS: GalleryPhoto[] = (() => {
+  const featured = GALLERY_PHOTOS.filter((p) => p.featuredInCarousel);
+  if (featured.length >= 8) return featured;
+  return GALLERY_PHOTOS.slice(0, 10);
+})();
+
+// Tripled for seamless infinite horizontal looping
+const LOOP_ITEMS = [...FEATURED_PHOTOS, ...FEATURED_PHOTOS, ...FEATURED_PHOTOS];
+
+export function PerspectiveCarousel({
+  onSelectPhoto,
+}: PerspectiveCarouselProps) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [isPaused, setIsPaused] = useState(false);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
-
-  const next = useCallback(() => {
-    setActiveIndex((prev) => (prev + 1) % total);
-  }, [total]);
-
-  const prev = useCallback(() => {
-    setActiveIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+  const isPausedRef = useRef(false);
+  const isDraggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragScrollLeftRef = useRef(0);
+  const dragMovedRef = useRef(false);
 
   useEffect(() => {
-    if (isPaused) return;
-    const id = setInterval(next, 2800);
-    return () => clearInterval(id);
-  }, [isPaused, next]);
+    isPausedRef.current = isPaused;
+  }, [isPaused]);
 
-  // Compute circular signed offset from activeIndex (-floor(n/2)..+floor(n/2))
-  const getOffset = (idx: number) => {
-    let diff = idx - activeIndex;
-    if (diff > total / 2) diff -= total;
-    if (diff < -total / 2) diff += total;
-    return diff;
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    // Start in the middle set so user can scroll infinitely in either direction
+    const initScroll = () => {
+      const oneSetWidth = track.scrollWidth / 3;
+      if (oneSetWidth > 0) {
+        track.scrollLeft = oneSetWidth;
+      }
+    };
+    initScroll();
+
+    let rafId = 0;
+    const step = () => {
+      const el = trackRef.current;
+      if (el) {
+        const oneSetWidth = el.scrollWidth / 3;
+        if (oneSetWidth > 0) {
+          if (!isPausedRef.current && !isDraggingRef.current) {
+            el.scrollLeft += 0.65;
+          }
+          // Seamless wrap
+          if (el.scrollLeft >= oneSetWidth * 2) {
+            el.scrollLeft -= oneSetWidth;
+          } else if (el.scrollLeft <= oneSetWidth * 0.25) {
+            el.scrollLeft += oneSetWidth;
+          }
+        }
+
+        // Apply true 3D perspective curve relative to viewport center (Video 1)
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const halfWidth = Math.max(rect.width / 2, 1);
+
+        for (let i = 0; i < cardRefs.current.length; i++) {
+          const card = cardRefs.current[i];
+          if (!card) continue;
+          const cardRect = card.getBoundingClientRect();
+          const cardCenter = cardRect.left + cardRect.width / 2;
+          const rawNorm = (cardCenter - centerX) / halfWidth;
+          const norm = Math.max(-1.2, Math.min(1.2, rawNorm));
+          const absNorm = Math.abs(norm);
+
+          const rotateY = -norm * 24;
+          const scale = 1 - absNorm * 0.085;
+          const translateZ = -absNorm * 48;
+          const opacity = Math.max(0.55, 1 - absNorm * 0.26);
+
+          card.style.transform = `perspective(1100px) translateZ(${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+          card.style.opacity = opacity.toFixed(3);
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const nudge = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * 340, behavior: "smooth" });
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const track = trackRef.current;
+    if (!track) return;
+    isDraggingRef.current = true;
+    dragMovedRef.current = false;
+    dragStartXRef.current = e.pageX;
+    dragScrollLeftRef.current = track.scrollLeft;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingRef.current || !trackRef.current) return;
+    const dx = e.pageX - dragStartXRef.current;
+    if (Math.abs(dx) > 5) dragMovedRef.current = true;
+    trackRef.current.scrollLeft = dragScrollLeftRef.current - dx;
+  };
+
+  const handleMouseUp = () => {
+    isDraggingRef.current = false;
   };
 
   return (
     <section
-      id="carousel"
-      className="relative py-16 sm:py-24 bg-[#070707] border-t border-white/10 overflow-hidden"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (touchStartX === null) return;
-        const delta = e.changedTouches[0].clientX - touchStartX;
-        if (delta > 40) prev();
-        else if (delta < -40) next();
-        setTouchStartX(null);
-      }}
+      id="selection"
+      className="relative overflow-hidden bg-[#F8F7F4] py-20 sm:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="mx-auto mb-10 flex max-w-[1440px] items-end justify-between px-6 sm:mb-14 sm:px-10 lg:px-14">
         <div>
-          <p className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] uppercase tracking-[0.22em] text-white/45 mb-2">
-            IMMERSION 3D · EXTRAITS DU PORTFOLIO
+          <p className="text-[11px] font-normal tracking-[0.22em] uppercase text-[#8A8780]">
+            Sélection
           </p>
-          <h2 className="font-[family-name:var(--font-syne)] text-2xl sm:text-4xl font-bold tracking-tight text-[#F7F6F3]">
-            Un regard, six univers.
-          </h2>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setIsPaused((p) => !p)}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-white/5 text-white/80 hover:bg-white/15 transition-colors"
-            aria-label={isPaused ? "Reprendre le défilement" : "Mettre en pause"}
+            onClick={() => nudge(-1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#141413]/70 transition-colors hover:border-black/30 hover:text-[#141413]"
+            aria-label="Images précédentes"
           >
-            {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            <ChevronLeft className="h-4 w-4 stroke-[1.5]" />
           </button>
           <button
             type="button"
-            onClick={prev}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-white/5 text-white/80 hover:bg-white/15 transition-colors"
-            aria-label="Photo précédente"
+            onClick={() => nudge(1)}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#141413]/70 transition-colors hover:border-black/30 hover:text-[#141413]"
+            aria-label="Images suivantes"
           >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={next}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-white/5 text-white/80 hover:bg-white/15 transition-colors"
-            aria-label="Photo suivante"
-          >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="h-4 w-4 stroke-[1.5]" />
           </button>
         </div>
       </div>
 
-      {/* 3D Perspective Stage */}
+      {/* 3D Curved Horizontal Carousel Track — pure photography, zero overlays */}
       <div
-        className="relative h-[400px] sm:h-[470px] w-full flex items-center justify-center"
-        style={{ perspective: "1300px" }}
+        ref={trackRef}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => {
+          setIsPaused(false);
+          isDraggingRef.current = false;
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
+        className="no-scrollbar flex cursor-grab items-center gap-5 overflow-x-auto px-8 py-6 active:cursor-grabbing sm:gap-7 sm:py-8"
+        style={{ perspective: "1200px" }}
       >
-        {cards.map((photo, idx) => {
-          const offset = getOffset(idx);
-          const abs = Math.abs(offset);
-          const visible = abs <= 3;
-          if (!visible) return null;
-
-          const xShift = offset * 215; // px spacing
-          const rotateY = offset * -24; // 3D tilt inward toward center
-          const scale = offset === 0 ? 1 : Math.max(0.68, 1 - abs * 0.13);
-          const zIndex = 30 - abs * 5;
-          const opacity = offset === 0 ? 1 : Math.max(0.22, 1 - abs * 0.28);
-
-          return (
-            <motion.button
-              key={photo.id}
-              type="button"
-              onClick={() => {
-                if (offset === 0) {
-                  onSelectPhoto(photo.category, photo.id);
-                } else {
-                  setActiveIndex(idx);
-                }
-              }}
-              initial={false}
-              animate={{
-                x: xShift,
-                scale,
-                rotateY,
-                opacity,
-                zIndex,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 210,
-                damping: 26,
-                mass: 0.9,
-              }}
-              style={{ transformStyle: "preserve-3d" }}
-              className="group absolute w-[235px] sm:w-[275px] aspect-[3/4] rounded-[24px] overflow-hidden border border-white/20 bg-[#111] shadow-[0_28px_70px_rgba(0,0,0,0.85)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer"
-              aria-label={`${photo.title} — ${photo.category}`}
-            >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-left flex items-end justify-between gap-2">
-                <div>
-                  <span className="inline-block font-[family-name:var(--font-jetbrains-mono)] text-[10px] uppercase tracking-[0.2em] text-white/75 mb-1">
-                    {photo.category}
-                  </span>
-                  <p className="font-[family-name:var(--font-syne)] text-sm sm:text-base font-bold text-white leading-tight">
-                    {photo.title}
-                  </p>
-                </div>
-                {offset === 0 && (
-                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[9px] uppercase tracking-widest bg-white/15 backdrop-blur-md px-2 py-1 rounded-full text-white">
-                    Voir
-                  </span>
-                )}
-              </div>
-            </motion.button>
-          );
-        })}
-      </div>
-
-      {/* Subtle index bar */}
-      <div className="mt-6 flex items-center justify-center gap-1.5">
-        {cards.map((c, i) => (
+        {LOOP_ITEMS.map((photo, idx) => (
           <button
-            key={c.id}
+            key={`${photo.id}-${idx}`}
+            ref={(el) => {
+              cardRefs.current[idx] = el;
+            }}
             type="button"
-            onClick={() => setActiveIndex(i)}
-            aria-label={`Aller à la carte ${i + 1}`}
-            className={`h-1 rounded-full transition-all duration-300 ${
-              i === activeIndex ? "w-8 bg-[#F7F6F3]" : "w-1.5 bg-white/20 hover:bg-white/40"
-            }`}
-          />
+            onClick={() => {
+              if (!dragMovedRef.current) onSelectPhoto(photo);
+            }}
+            className="group relative aspect-[3/4] w-[220px] shrink-0 overflow-hidden rounded-[20px] bg-[#E8E5DE] shadow-[0_18px_42px_-20px_rgba(20,20,19,0.22)] transition-shadow duration-300 hover:shadow-[0_26px_54px_-18px_rgba(20,20,19,0.34)] focus:outline-none sm:w-[275px] md:w-[300px]"
+            style={{ willChange: "transform, opacity" }}
+            aria-label={`Voir ${photo.title}`}
+          >
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(max-width: 640px) 220px, 300px"
+              draggable={false}
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          </button>
         ))}
       </div>
     </section>
